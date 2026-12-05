@@ -2,7 +2,6 @@
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
     crane.url = "github:ipetkov/crane";
-    crane.inputs.nixpkgs.follows = "nixpkgs";
     flake-utils.url = "github:numtide/flake-utils";
   };
 
@@ -19,15 +18,16 @@
         };
         inherit (pkgs) lib;
 
-        craneLib = crane.lib.${system};
+        craneLib = crane.mkLib pkgs;
 
         src = craneLib.cleanCargoSource ./.;
 
         buildInputs = [
           pkgs.pkg-config pkgs.openssl
-        ] ++ lib.optionals pkgs.stdenv.isDarwin [
+        ] ++ lib.optionals pkgs.stdenv.hostPlatform.isDarwin [
           # Additional darwin specific inputs can be set here
           pkgs.libiconv
+          pkgs.zlib
         ];
 
         cargoArtifacts = craneLib.buildDepsOnly {
